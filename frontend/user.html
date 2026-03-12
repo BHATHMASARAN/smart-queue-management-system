@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>User Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>User Dashboard</h2>
+
+<button id="tokenBtn" onclick="takeToken()">Take Token</button>
+
+<h3 id="token"></h3>
+
+<p id="current"></p>
+
+<p id="people"></p>
+
+<p id="waiting"></p>
+
+<p id="time"></p>
+
+<div class="progress-container">
+
+<p>Queue Progress</p>
+
+<div class="progress-bar">
+
+<div id="progress"></div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+async function takeToken(){
+
+// get logged user
+const user = JSON.parse(localStorage.getItem("user"))
+
+
+// generate token
+const res = await fetch("http://localhost:5000/api/queue/token",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+userId:user._id
+})
+
+})
+
+const data = await res.json()
+
+
+// show token number
+document.getElementById("token").innerText =
+"Your Token Number : " + data.tokenNumber
+
+
+// disable button
+document.getElementById("tokenBtn").disabled = true
+
+
+// get queue
+const res2 = await fetch("http://localhost:5000/api/queue")
+
+const queue = await res2.json()
+
+
+// waiting tokens
+const waitingTokens = queue.filter(q => q.status === "waiting")
+
+const peopleBefore = waitingTokens.length - 1
+
+
+// show queue position
+document.getElementById("people").innerText =
+"Your Queue Position : " + (peopleBefore + 1)
+
+
+// waiting time
+const waitingTime = peopleBefore * 3
+
+document.getElementById("waiting").innerText =
+"Estimated Waiting Time : " + waitingTime + " minutes"
+
+
+// current serving token
+const doneTokens = queue.filter(q => q.status === "done")
+
+if(doneTokens.length > 0){
+
+document.getElementById("current").innerText =
+"Currently Serving Token : " +
+doneTokens[doneTokens.length - 1].tokenNumber
+
+}else{
+
+document.getElementById("current").innerText =
+"Currently Serving Token : Not Started"
+
+}
+
+
+// token generated time
+const now = new Date()
+
+document.getElementById("time").innerText =
+"Token Generated At : " + now.toLocaleTimeString()
+
+
+// progress bar
+const served = data.tokenNumber - peopleBefore
+
+const progressPercent = (served / data.tokenNumber) * 100
+
+document.getElementById("progress").style.width =
+progressPercent + "%"
+
+}
+
+
+// auto update queue every 3 seconds
+async function updateQueue(){
+
+const res = await fetch("http://localhost:5000/api/queue")
+
+const queue = await res.json()
+
+const waitingTokens = queue.filter(q => q.status === "waiting")
+
+const peopleBefore = waitingTokens.length
+
+
+document.getElementById("people").innerText =
+"People Before You : " + peopleBefore
+
+
+const waitingTime = peopleBefore * 3
+
+document.getElementById("waiting").innerText =
+"Estimated Waiting Time : " + waitingTime + " minutes"
+
+}
+
+setInterval(updateQueue,3000)
+
+</script>
+
+</body>
+</html>

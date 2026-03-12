@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Admin Dashboard</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+.controls{
+margin-bottom:20px;
+}
+
+.queue-box{
+height:200px;
+overflow-y:auto;
+border:1px solid #ccc;
+padding:10px;
+border-radius:5px;
+}
+
+button{
+padding:10px 20px;
+margin:5px;
+font-size:16px;
+background:#3498db;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#2980b9;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Admin Dashboard</h2>
+
+<div class="controls">
+
+<button onclick="next()">Call Next Token</button>
+
+<button onclick="clearQueue()">Restart Queue</button>
+
+</div>
+
+<h3>Total Tokens: <span id="total"></span></h3>
+<h3>Waiting Tokens: <span id="waiting"></span></h3>
+<h3>Completed Tokens: <span id="done"></span></h3>
+
+<h3>Queue List</h3>
+
+<div class="queue-box">
+<ul id="queue"></ul>
+</div>
+
+</div>
+
+
+<script>
+
+async function loadQueue(){
+
+const res = await fetch("http://localhost:5000/api/queue")
+
+const data = await res.json()
+
+const list = document.getElementById("queue")
+
+list.innerHTML=""
+
+data.forEach(q=>{
+
+list.innerHTML += `<li>Token ${q.tokenNumber} - ${q.status}</li>`
+
+})
+
+document.getElementById("total").innerText = data.length
+
+document.getElementById("waiting").innerText =
+data.filter(q=>q.status==="waiting").length
+
+document.getElementById("done").innerText =
+data.filter(q=>q.status==="done").length
+
+}
+
+
+async function next(){
+
+await fetch("http://localhost:5000/api/queue/next",{
+method:"POST"
+})
+
+loadQueue()
+
+}
+
+
+async function clearQueue(){
+
+await fetch("http://localhost:5000/api/queue/clear",{
+method:"POST"
+})
+
+alert("Queue Restarted")
+
+location.reload()
+
+}
+
+
+loadQueue()
+
+</script>
+
+</body>
+
+</html>

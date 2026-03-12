@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Live Queue Display</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>Now Serving</h1>
+
+<h1 id="currentToken">Loading...</h1>
+
+<p id="nextToken"></p>
+
+</div>
+
+<script>
+
+async function loadQueue(){
+
+const res = await fetch("http://localhost:5000/api/queue")
+
+const queue = await res.json()
+
+const done = queue.filter(q => q.status === "done")
+
+const waiting = queue.filter(q => q.status === "waiting")
+
+
+if(done.length > 0){
+
+document.getElementById("currentToken").innerText =
+"Token " + done[done.length-1].tokenNumber
+
+}
+
+if(waiting.length > 0){
+
+document.getElementById("nextToken").innerText =
+"Next Token : " + waiting[0].tokenNumber
+
+}
+
+}
+
+setInterval(loadQueue,2000)
+
+</script>
+
+</body>
+</html>

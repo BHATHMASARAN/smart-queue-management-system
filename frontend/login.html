@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Login</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<h2>User Login</h2>
+
+<input id="email" placeholder="Email">
+
+<br><br>
+
+<input id="password" type="password" placeholder="Password">
+
+<br><br>
+
+<button onclick="login()">Login</button>
+
+<script>
+
+async function login(){
+
+const res = await fetch("http://localhost:5000/api/auth/login",{
+
+method:"POST",
+
+headers:{
+'Content-Type':'application/json'
+},
+
+body:JSON.stringify({
+
+email:document.getElementById("email").value,
+password:document.getElementById("password").value
+
+})
+
+})
+
+const data = await res.json()
+
+localStorage.setItem("user",JSON.stringify(data))
+
+if(data.role === "admin")
+location="admin.html"
+else
+location="user.html"
+
+}
+
+</script>
+
+</body>
+
+</html>
